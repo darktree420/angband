@@ -1,6 +1,6 @@
 # Game design — living specification
 
-Version: 0.1 | 2026-11-29 | Status: pre-production
+Version: 0.2 | 2026-11-29 | Status: pre-production
 Working title: Draconis Immortalis (not final)
 
 This is the canonical design record for the proposed Angband-based game. It captures the direction agreed in design conversations and separates requirements from suggested implementations. Numbers, names, reward tiers, probabilities and balance examples are provisional. Nothing here claims that a feature is already implemented.
@@ -49,6 +49,8 @@ No required fixed campaign path. A player may pursue exploration, dungeon delvin
 - Generate biomes, terrain, rare NPCs, recruitable companions, quests, caravans, ruins, secret entrances, lairs and resource sites from weighted tables. Allow unique authored locations and events among procedural content.
 - World atlas records visited regions, destinations, danger estimates, landmarks, portal states and player notes. Unknown regions remain hidden unless revealed by a legitimate map/discovery effect.
 - Preserve terrain changes, major NPCs, unique defeats, quest state, claimed artifacts and dungeon collapse. Renewable monsters, resources, merchant stock and repeatable contracts may refresh.
+- Day/night cycles and biome-dependent ecology are accepted expansion features: creature activity, rare encounters, visibility, environmental conditions and merchant availability may vary with simulation time. Avoid forcing long idle waits for essential services.
+- Interactive terrain is an accepted expansion feature: data-defined reactions such as fire spreading through eligible vegetation, freezing water and destructible walls. Respect permanent terrain, quest-critical routes and escape paths; persist meaningful changes and bound processing cost.
 - Only active regions need full simulation initially; inactive regions use frozen or coarse-grained updates. Multiplayer may require multiple active regions.
 - Prefer explicit saved region snapshots for the initial persistence prototype; evaluate deterministic generation plus change journals later. Record seed, generator version and first-discovery parameters. Do not assume the existing Angband save system already supports a persistent overworld.
 
@@ -56,7 +58,7 @@ No required fixed campaign path. A player may pursue exploration, dungeon delvin
 
 Cities are generated or discovered with stable names, level ranges, prosperity, specialties, local culture, services, merchants, inns, guilds, NPCs and local challenges. Equipment and spell availability should be appropriate to the settlement's range, with occasional exceptional stock and distinct specialties (mining, arcane, trade, frontier, etc.). Later discoveries can use player progression as one input without erasing geographical identity.
 
-Inns vary in cost, recovery quality, safety, meal/rest bonuses and rare services. Let players adopt a new home base, and consider property or strongholds later.
+Inns vary in cost, recovery quality, safety, meal/rest bonuses and rare services. Let players adopt a new home base. Player housing is an accepted expansion feature: purchasable or earned property, persistent storage, workshops and companion accommodations. Strongholds and more elaborate construction can follow later. Define ownership, capacity and multiplayer access before implementation.
 
 Established city dungeons/labyrinths offer renewable expeditions with Easy, Medium/Normal, Hard and Insane options; Mythic or additional modifiers are candidates. Each mode has a transparent risk and reward profile. Difficulty should change encounter composition, boss mechanics, hazards and resource pressure, not just enemy HP. Prefer level bands and reward budgets over fixed universal multipliers. Some cities offer different dungeon themes or difficulty options.
 
@@ -72,7 +74,7 @@ Rare wilderness ruins:
 
 ## 6. Travel and the portal network
 
-Early exploration occurs primarily on foot. Mounts and flight are possible expansions. Recall, city portals, learned teleportation and eventually planar travel are distinct options.
+Early exploration occurs primarily on foot. Mounts and riding mastery are accepted expansion features: tame, recruit or acquire mounts, improve riding through meaningful travel and combat, and support mount-specific abilities, gear and progression. Mounts should trade mobility for costs and terrain/access constraints; flying mounts and personal flight are later extensions. Recall, city portals, learned teleportation and eventually planar travel are distinct options.
 - Discover cities by exploration; fast travel cannot trivialize initial discovery.
 - Ancient city portals begin damaged, dormant or disconnected. Quest, research, recovered components, crafting, NPC assistance or faction service can restore them. Provide noncaster routes to restoration.
 - A portal endpoint has a stable ID, activation state, network eligibility and destination list. Travel between valid restored endpoints; show available destinations and any cost or restrictions.
@@ -88,10 +90,11 @@ Attributes: STR, DEX, CON, INT, WIS, CHA are a proposed direction (existing Angb
 
 Skill and spell mastery:
 - Practice relevant actions in meaningful contexts, e.g. archery through effective shots, trap detection/disarming through discoveries, healing through meaningful healing, alchemy through crafting, exploration magic through new exploration.
-- Reward meaningful success or appropriate attempts, with anti-grind safeguards against trivial repetition, self-farming and low-risk exploits.
+- Reward meaningful success or appropriate attempts, with anti-grind safeguards against trivial repetition, self-farming and low-risk exploits. Investigate FrogComposband's opponent-level training thresholds and proficiency ceilings as a reference; adapt them for noncombat practice and avoid unnecessarily blocking cross-class development.
 - Show base skill, equipment contribution, effective rank, current benefit, next benefit and practice progress.
 - Classes can grant starting abilities, affinities, training modifiers, mastery paths and signatures; cross-specialization remains possible.
 - Discover advanced abilities through skill combinations, stat thresholds, achievements, research, racial traits or equipment.
+- Significant dungeon guardians can award permanent or conditional character breakthroughs (e.g. new abilities, mastery opportunities, racial progression or special techniques) in addition to ordinary loot and XP. Requirements and one-time reward eligibility must be data-defined; alternate routes should exist where a breakthrough is essential to a build.
 - Use a shared gameplay event stream for practice, adaptive loot, achievements and guild recognition. Distinguish eligible actions from cosmetic or failed commands; define consistent credit rules.
 - Preserve tactical defensive complexity (armor, resistances, immunity, saving throws, speed, status protection, resource economy). Explain actual effects in the UI rather than reducing everything to one power number.
 
@@ -101,14 +104,14 @@ Scaleshaper: configurable draconic forms, devotions, breath weapons, natural att
 
 ## 8. Loot, equipment, guild and rewards
 
-Adaptive loot observes actual gameplay rather than relying only on class: melee, archery, spell school/element, healing, blocking, natural attacks, summoning, stealth, crafting, etc. Track long-term and recent activity; allow changing builds. Use weighting instead of guaranteed drops, and preserve randomness and creature/location-themed treasure. A provisional 60% established playstyle / 25% unrestricted / 15% complementary or emerging interests split is a tuning example, not a requirement. Rarity, item eligibility and enchantment budget are distinct from specialization. Test against feedback loops that make switching builds impossible.
+Adaptive loot observes actual gameplay rather than relying only on class: melee, archery, spell school/element, healing, blocking, natural attacks, summoning, stealth, crafting, etc. Track long-term and recent activity; allow changing builds. Use weighting instead of guaranteed drops, and preserve randomness and creature/location-themed treasure. A provisional 60% established playstyle / 25% unrestricted / 15% complementary or emerging interests split is a tuning example, not a requirement. Rarity, item eligibility and enchantment budget are distinct from specialization. Test against feedback loops that make switching builds impossible. For intelligent rewards, also consider defensive coverage, slot and anatomy compatibility, attack speed, resource use and spell/skill affinity. Missing resistances or status protection may increase the chance of useful rewards, but must not automatically eliminate equipment tradeoffs, guarantee complete protection or remove themed/random loot.
 
 Equipment supports varied bonuses, item provenance, named artifacts, random enchantments, and eventually evolving accomplishments-derived effects. Expand body slots as needed for different anatomy; preserve meaningful tradeoffs and constraints. Data-defined items and custom artifacts are essential.
 
 Adventurers' Guild replaces audience ratings as the central recognition/reward track:
 - Independent guild rank and character XP.
 - Earn recognition through exploration, combat, rescue, protection, research, craftsmanship and difficult expeditions; not solely kill count.
-- Rank unlocks contracts, services, recruitment, rare gear and expeditions. Rank rewards can include escalating reward caches or selectable prizes tailored to what earned them.
+- Rank unlocks contracts, services, recruitment, rare gear and expeditions. Include escalating reward caches and selectable guild rewards tailored to what earned them. A choice of three distinct relevant candidates is a proposed default; candidate generation, persistence, and claim processing must prevent rerolling or duplicate claims on reload/reconnect.
 - Candidate tiers: Copper, Bronze, Iron, Silver, Gold, Platinum, Mithral, Adamantine, Mythic, Ascendant.
 - No dead end after maximum rank: repeatable prestige milestones, special contracts, relic upgrades and accomplishment-derived artifacts rather than unlimited raw stat inflation.
 - Optional patrons, gods and factions can reward distinct accomplishments. Original campaign factions and draconic lore may become optional quest lines. Avoid assuming all players must participate.
@@ -119,6 +122,12 @@ Adventurers' Guild replaces audience ratings as the central recognition/reward t
 Generate wilderness NPCs and city adventurers with stable identities, class/race, level, abilities, gear, personality, recruitment conditions and quest hooks. Include authored rare NPCs. Companions may use shared actor/progression systems, gain XP/mastery and equipment, and follow configurable AI orders. Consider charisma, leadership, guild reputation and class features for capacity; do not finalize limits yet.
 
 World conditions can generate quests: a local threat produces a guild contract; resolution changes the world, prices, services, NPC availability or reputation. Support combat, exploration, delivery, repair, escort, rescue and research objectives. Prevent generated quests from pointing at already-destroyed or inaccessible targets. Party ownership, death, recruitment and reward credit need explicit rules.
+
+## 9a. Game modes and optional account progression
+
+- Configurable death mechanics are an accepted feature: offer traditional permadeath/hardcore and a recoverable mode (such as limited resurrection, second chances or other explicit recovery rules). Exact modes, penalties and difficulty interactions remain open. Select rules at world creation; make consequences clear before entering dangerous or collapsing areas. Co-op death and revival follow shared world rules.
+- Optional account/profile-level progression across runs is an accepted expansion feature: achievements can unlock starting races/classes, alternative starts, cosmetic rewards or challenge modes. Keep unlocks optional and separate from character/world progression; do not require repeated deaths or prior runs to access essential content, and avoid mandatory raw power bonuses. Offline profiles and co-op content compatibility need explicit handling.
+- Track durable unlock and achievement IDs separately from individual saves. Do not let account progression undermine permadeath or duplicate world rewards.
 
 ## 10. User interface and modding
 
@@ -157,16 +166,20 @@ These are milestone gates, not dates or promises. Architecture spikes may reorde
 |---|---|
 | M0 — Baseline | Pin upstream revisions, document build commands; desktop and Android build/run the same core content; establish test saves and licensing inventory. |
 | M1 — Appearance | Configurable racial/form graphics, safe default fallback, transformation/reversion redraw; test existing dragon and ordinary forms on ASCII/tiles and save/load. |
-| M2 — World slice | Starter city, dungeon, connected wilderness, atlas, persistent revisits; terrain, unique defeats and generated difficulty survive save/load. |
+| M2 — World slice | Starter city, dungeon, connected wilderness, atlas, persistent revisits; terrain, unique defeats and generated difficulty survive save/load. Establish a simulation clock and biome/time hooks for later ecology. |
 | M3 — Mastery slice | One usage-based skill, one spell progression and one attribute breakthrough; event-driven tests, transparent UI and no trivial farming. |
-| M4 — Civilization and travel | Procedural second city with stores/inn and a restoreable portal; quest/research unlock and reliable travel to known endpoints. |
-| M5 — Guild and loot | Meaningful contracts, rank rewards and adaptive equipment; statistically test weighting and prove claims cannot duplicate. |
-| M6 — Challenge | City dungeon modes and one timed crumbling ruin; test escape, collapse persistence and time rules. |
-| M7 — Fellowship | Recruitable companion, actor-specific progression and local multi-actor prototype. |
+| M4 — Civilization and travel | Procedural second city with stores/inn and a restorable portal; quest/research unlock and reliable travel to known endpoints. Add initial day/night ecology and service schedules after the world slice works. |
+| M5 — Guild and loot | Meaningful contracts, rank rewards and adaptive equipment, defensive relevance checks and selectable guild rewards; statistically test weighting and prove claims cannot duplicate. |
+| M6 — Challenge | City dungeon modes, configurable death/recovery policy, guardian breakthrough and one timed crumbling ruin; test escape, collapse persistence, reward eligibility and time rules. |
+| M7 — Fellowship | Recruitable companion, actor-specific progression and local multi-actor prototype; mount/riding mastery prototype once actor movement and anatomy are stable. |
 | M8 — Co-op spike | If architecture supports it, host-authoritative two-client test, desktop/Android compatibility, disconnect/rejoin and saves. Not a release commitment. |
-| M9 — Expansion | More biomes, classes, racial evolutions, original campaign arcs, crafting, patronage, legendary/endgame progression. |
+| M9 — Expansion | More biomes, classes, racial evolutions, original campaign arcs, crafting, patronage, legendary/endgame progression, housing/workshops, richer interactive terrain and optional account progression. |
 
 Cross-cutting from M0: isolate simulation commands from UI, version data and saves, keep build compatibility, add regression tests and audit assumptions about single-player. A minimal multiplayer feasibility spike should occur early, even before the full companion milestone.
+
+Accepted expansion features above are in scope for the overall game, not mandatory for the first playable build. Milestone placements are provisional; introduce limited vertical slices and verify persistence, mobile usability and co-op implications before expanding.
+
+See [VARIANT_AUDIT.md](docs/VARIANT_AUDIT.md) for implementation references and engine evaluation gates. PWMAngband remains the leading evaluation candidate; FAangband is a fallback and wilderness reference; FrogComposband is a mastery, racial evolution, anatomy and riding reference. Engine selection is still pending runtime tests.
 
 ## 13. Open decisions and first audit
 
@@ -181,5 +194,6 @@ Cross-cutting from M0: isolate simulation commands from UI, version data and sav
 
 This file is the high-level source of truth. Keep it concise enough to review. Record accepted decisions and rationale in versioned architecture decision records (proposed docs/adr/); expand individual systems into docs/design/ only when implementation begins. Use GitHub issues for actionable tasks and bugs, reference milestone IDs and acceptance tests, and link changes to relevant design sections. Do not silently promote proposals into accepted requirements.
 
-Initial changelog:
+Changelog:
+- 0.2: accepted the eight overlooked-feature proposals (day/night ecology, mounts/riding, selectable guild rewards, housing, guardian breakthroughs, configurable death, interactive terrain, optional account progression); added defensive relevance and proficiency anti-grind references and placed features in provisional milestones. Engine selection remains open.
 - 0.1: captured open-world exploration, cities/dungeons, timed ruins, portal restoration, mastery, attribute thresholds, adaptive loot, guild rewards, companions, data-driven mods, customizable mobile controls, desktop/Android shared engine and multiplayer readiness.
