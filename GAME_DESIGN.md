@@ -1,6 +1,6 @@
 # Game design — living specification
 
-Version: 0.2 | 2026-11-29 | Status: pre-production
+Version: 0.3 | 2026-11-29 | Status: pre-production
 Working title: Draconis Immortalis (not final)
 
 This is the canonical design record for the proposed Angband-based game. It captures the direction agreed in design conversations and separates requirements from suggested implementations. Numbers, names, reward tiers, probabilities and balance examples are provisional. Nothing here claims that a feature is already implemented.
@@ -15,7 +15,7 @@ Design pillars:
 - Character identity emerges through actions, skills, equipment, class/racial abilities, discoveries and choices. Starting class should influence play without permanently confining it.
 - Exploration is valuable, dangerous and persistent. Players choose their own challenges and can return to previously overwhelming encounters.
 - Retain meaningful defensive complexity, resource management, resistances, status conditions and tactical turn-based play.
-- Content is data-driven and editable by players; extending an existing mechanic should not normally require recompiling.
+- Content is data-driven and editable by players; extending an existing mechanic should not normally require recompiling. Advanced gameplay systems should be configurable through validated world rules and presets, where safe and practical.
 - Mobile and desktop are first-class targets. Preserve customizable touch buttons and keyboard controls.
 - Design single-player with future cooperative multiplayer and desktop/mobile crossplay in mind. Multiplayer is a goal, not a launch commitment.
 
@@ -144,6 +144,32 @@ Data-driven content:
 - New effects and primitives may require engine code; composing existing effects should not.
 - Preserve asset provenance and licensing. Do not redistribute third-party book text, distinctive settings, or assets without appropriate rights.
 
+## 10a. Configurable gameplay systems and profiles
+
+Accepted direction: make advanced gameplay systems configurable rather than mandatory. Preserve existing Angband data files and options; choose final filenames and syntax after engine selection. The proposed configuration model separates:
+- World rules (gameplay.cfg): enabled systems, death mode, world generation, persistence, travel, guild, companions, mastery, loot and other gameplay options.
+- Balance settings (balance.cfg): skill/XP rates, attribute thresholds and caps, encounter bands, loot adaptation strengths, ruin time budgets, guild thresholds, companion limits and other supported tunables. Existing constants.txt remains a reference; avoid duplicating authoritative values.
+- Personal client settings (client.cfg): graphics, input, hotbars, accessibility, layout, audio, UI preferences and local notifications; no authority over world outcomes.
+- Internal development feature flags: experimental or unfinished implementation switches, distinct from supported player-facing options. Missing implementations must not be presented as functional settings.
+
+Proposed built-in world presets: Classic (minimal expansion mechanics with classic-style dungeon play), Adventure (default intended open-world experience), Sandbox (more generous progression/recovery with broad exploration), Hardcore (explicit high-risk rules), Co-op (shared world defaults). Custom preset editing and import/export should be possible. Presets are combinations of supported options, not separate rules engines. Preset names, defaults, exact settings, values and availability are provisional.
+
+Each setting needs a stable ID, type, default, valid range/enum, description, dependencies/conflicts, required content or capabilities, change policy and migration behavior. Use a shared schema to generate validation, documented examples and the in-game world creation settings UI. Report invalid options with clear diagnostics rather than silently changing gameplay.
+
+Distinguish:
+- World-creation-only rules (e.g. generator mode, foundational progression or persistence choices) locked once a world exists unless explicitly migrated.
+- Safely mutable world rules (only where existing state has defined semantics); apply at a safe simulation boundary and persist changes.
+- Personal settings that can change at any time.
+- Debug/test switches excluded from normal multiplayer clients and ordinary progression credit where appropriate.
+
+Dependencies matter: portal travel requires valid destinations and portal state; riding requires mount-capable movement/actors, not necessarily the general companion recruitment feature; guild reward choice requires the guild reward system; crumbling ruins require a simulation clock and appropriate persistent instance state. Disabled systems should not leave inaccessible required objectives, unusable generated rewards or orphaned actors. For example, disabling adaptive loot returns to ordinary loot generation; disabling account progression does not remove essential content. Define fallback behavior and test representative combinations; not every arbitrary combination must be supported.
+
+World saves record effective world rules, balance values, schema version and content manifest; changing a default file must not silently alter an existing world. On multiplayer join, the authoritative host supplies effective rules and validates protocol/content compatibility; personal UI settings remain local. Server-side enforcement is required, not just hiding UI. Define supported per-world overrides and migrations before exposing changes to existing saves.
+
+Architecture: central typed configuration accessed through session/world context; avoid unrelated hardcoded booleans or independent copies in desktop and Android clients. Validate before generation/load, isolate feature-specific content eligibility and event subscriptions, and use feature-combination smoke tests. Do not introduce flags that imply an unfinished feature is operational.
+
+References: [current Angband constants.txt](https://github.com/darktree420/angband/blob/master/lib/gamedata/constants.txt) contains tunables for generation, world, inventory, stores and other systems; [PWMAngband modes.txt](https://github.com/draconisPW/PWMAngband/blob/master/lib/gamedata/modes.txt) defines birth modes with options, titles and account character limits. These are precedents, not implementations of the proposed general-purpose feature system.
+
 ## 11. Multiplayer readiness and crossplay
 
 Single-player remains the first playable target; architecture should make later cooperative play feasible, not promise effortless conversion.
@@ -175,7 +201,7 @@ These are milestone gates, not dates or promises. Architecture spikes may reorde
 | M8 — Co-op spike | If architecture supports it, host-authoritative two-client test, desktop/Android compatibility, disconnect/rejoin and saves. Not a release commitment. |
 | M9 — Expansion | More biomes, classes, racial evolutions, original campaign arcs, crafting, patronage, legendary/endgame progression, housing/workshops, richer interactive terrain and optional account progression. |
 
-Cross-cutting from M0: isolate simulation commands from UI, version data and saves, keep build compatibility, add regression tests and audit assumptions about single-player. A minimal multiplayer feasibility spike should occur early, even before the full companion milestone.
+Cross-cutting from M0: isolate simulation commands from UI, version data and saves, keep build compatibility, add regression tests and audit assumptions about single-player. Establish configuration schema, ownership, save compatibility and feature dependency conventions early; add functional options only as their systems are implemented. M0 investigates existing option/configuration infrastructure, M2–M9 expose implemented features progressively, and M8 verifies authoritative host rule enforcement. A minimal multiplayer feasibility spike should occur early, even before the full companion milestone.
 
 Accepted expansion features above are in scope for the overall game, not mandatory for the first playable build. Milestone placements are provisional; introduce limited vertical slices and verify persistence, mobile usability and co-op implications before expanding.
 
@@ -195,5 +221,6 @@ See [VARIANT_AUDIT.md](docs/VARIANT_AUDIT.md) for implementation references and 
 This file is the high-level source of truth. Keep it concise enough to review. Record accepted decisions and rationale in versioned architecture decision records (proposed docs/adr/); expand individual systems into docs/design/ only when implementation begins. Use GitHub issues for actionable tasks and bugs, reference milestone IDs and acceptance tests, and link changes to relevant design sections. Do not silently promote proposals into accepted requirements.
 
 Changelog:
+- 0.3: accepted configurable gameplay features and world profiles; added typed schema, separate world/balance/client/development settings, dependency validation, per-save effective rules, safe mutation policy and multiplayer authority requirements. File names, presets and default values remain proposals.
 - 0.2: accepted the eight overlooked-feature proposals (day/night ecology, mounts/riding, selectable guild rewards, housing, guardian breakthroughs, configurable death, interactive terrain, optional account progression); added defensive relevance and proficiency anti-grind references and placed features in provisional milestones. Engine selection remains open.
 - 0.1: captured open-world exploration, cities/dungeons, timed ruins, portal restoration, mastery, attribute thresholds, adaptive loot, guild rewards, companions, data-driven mods, customizable mobile controls, desktop/Android shared engine and multiplayer readiness.
